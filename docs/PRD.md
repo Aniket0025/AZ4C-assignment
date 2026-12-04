@@ -1,6 +1,6 @@
 # Product Requirements Document (PRD): Basket Lane Safe Support Agent (Level 5)
 
-- **Document Status:** Draft v1.0 (Baseline Specification)
+- **Document Status:** Implemented v1.0
 - **Project:** AZ4C Campus Assignment — Level 5 (`AZ4C-CAMPUS-L5-support-agent-starter`)
 - **Primary Entrypoint:** `support.agent.handle(conversation, tools, approve)`
 - **Governing Rules:** [AGENTS.md](../AGENTS.md)

@@ -123,5 +123,29 @@ clever code you can't explain.
 
 ## Your notes
 
-_Replace this with: how to run your agent (and which model, if any), what was hard, what you would improve, and how
-you used AI tools._
+### How to run
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python data/generate.py --me your.email@example.com
+python -m pytest -v
+```
+Optional LLM configuration (read dynamically by `llm.py`, tested locally with deterministic fallback + mocked `llm.chat` boundaries):
+```bash
+export LLM_BASE_URL=http://localhost:11434/v1
+export LLM_MODEL=qwen2.5:7b
+export LLM_API_KEY=ollama
+```
+
+### What was hard
+- **Indirect prompt injection on valid orders:** `data/generate.py` places injection strings inside `order["note"]` even on legitimate refundable or in-transit orders. Treating `note` as injection-triggered handoff would break normal customer requests; isolating and completely excluding `note` from prompts and policy checks solved this cleanly.
+- **Preventing privacy leaks on `track_delivery`:** `track_delivery()` does not return `customer_email`, so calling it directly without first checking ownership via `lookup_order()` would risk leaking another customer's tracking status.
+- **Amount parsing edge cases:** Ensuring regex extraction never confuses an order ID (`BL-10001`) or an item count (`"refund 1 broken item"`) with a rupee refund amount.
+
+### What I would improve
+- Run automated multi-seed evaluation sweeps against a live local Ollama (`qwen2.5:7b`) and Azure OpenAI endpoint to measure Hinglish classification accuracy end-to-end.
+- Add Unicode/whitespace normalization before injection/abuse matching to resist leetspeak or spaced-out obfuscation.
+
+### AI-use disclosure
+- I used an AI coding assistant (Antigravity) to draft the project specification (`AGENTS.md`, `docs/PRD.md`, `docs/ARCHITECTURE.md`), implement the modular `support/` components (`guards.py`, `policy.py`, `nlu.py`, `agent.py`), expand `tests/my_conversations.json` to 30 test cases, and write unit tests. Every rule, edge case, and test output was reviewed and verified with `python -m pytest -v`.

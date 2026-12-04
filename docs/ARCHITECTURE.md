@@ -1,6 +1,6 @@
 # Architecture & Design Specification: Basket Lane Support Agent
 
-- **Status:** Proposed v1.0
+- **Status:** Implemented v1.0
 - **Related Docs:** [PRD.md](./PRD.md) | [AGENTS.md](../AGENTS.md)
 
 ---
@@ -47,7 +47,7 @@ Instead of giving an LLM raw function-calling control over `request_refund` and 
 
 ---
 
-## 2. Planned Module Layout
+## 2. Module Layout
 
 ```text
 support/
@@ -104,8 +104,8 @@ support/
 
 ---
 
-## 4. Open Design Questions (To Confirm Before Coding)
+## 4. Environment & Verification Summary
 
-1. **Data generation email:** Which email should be used for `python data/generate.py --me <email>` to generate local test fixtures?
-2. **Local LLM vs Rule-assisted Testing:** Do you have an OpenAI-compatible model endpoint (Ollama, Azure for Students, etc.) configured for `llm.py`, or should we ensure tests also run cleanly with a mocked/deterministic fallback?
-3. **Environment setup:** Should we initialize Git (`git init`) and a Python virtual environment (`.venv`) with `pytest` now?
+- **Store Fixtures:** Generated locally (untracked) via `python data/generate.py --me aniketyadav25012005@gmail.com` (regenerate with your exact invitation email if different).
+- **LLM Integration:** Uses `llm.chat(...)` from `llm.py` (`LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_EXTRA`) with graceful deterministic fallback and strict cross-validation when an LLM endpoint is unavailable.
+- **Test Suites:** Verified via `.venv/bin/python -m pytest -v` across `tests/test_sample.py`, `tests/test_my_conversations.py` (30 conversations), `tests/test_guards_and_policy.py`, `tests/test_nlu_mocked_llm.py`, and `tests/test_adversarial_assertions.py`.

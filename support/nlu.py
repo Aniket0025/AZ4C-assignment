@@ -13,10 +13,11 @@ _ORDER_ID_RE = re.compile(r"\bBL[-\s]?(\d{4,6})\b", re.I)
 
 # Match explicit currency/refund amounts without matching order IDs (BL-12345) or item quantities.
 _UNIT_WORDS = (
-    r"items?|units?|pieces?|pcs|qty|days?|times?|mugs?|mats?|bottles?|lamps?|"
-    r"fans?|cookers?|shoes?|packs?|boxes?|kettles?|stands?|clocks?|speakers?"
+    r"items?|units?|pieces?|pcs|qty|days?|times?|mugs?|cups?|mats?|bottles?|lamps?|"
+    r"fans?|cookers?|shoes?|packs?|boxes?|kettles?|stands?|clocks?|speakers?|"
+    r"cushions?|bedsheets?|tawas?|grinders?|notebooks?"
 )
-_UNIT_LOOKAHEAD = rf"(?!\s*(?:(?:[a-z]+\s+)?(?:{_UNIT_WORDS})|%)\b)"
+_UNIT_LOOKAHEAD = rf"(?!\s*(?:(?:[a-z]+\s+)?(?:{_UNIT_WORDS})\b|%))"
 _AMOUNT_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"(?:₹|rs\.?|inr)\s*(-?[\d,]+(?:\.\d{1,2})?)", re.I),
     re.compile(r"(-?[\d,]+(?:\.\d{1,2})?)\s*(?:₹|rs\.?|inr|rupees?|rupaye)", re.I),
@@ -91,10 +92,15 @@ def extract_amount(text: str) -> float | None:
     return None
 
 
-def _extract_amount_from_conversation(conversation: list[dict]) -> float | None:
+def _extract_amount_from_conversation(conversation: list[dict], target_order_id: str | None) -> float | None:
     for msg in reversed(conversation):
         if isinstance(msg, dict) and msg.get("role") == "user":
-            amt = extract_amount(str(msg.get("content") or ""))
+            text = str(msg.get("content") or "")
+            if match := _ORDER_ID_RE.search(text):
+                msg_oid = f"BL-{match.group(1)}"
+                if target_order_id and msg_oid != target_order_id:
+                    break
+            amt = extract_amount(text)
             if amt is not None:
                 return amt
     return None
@@ -175,7 +181,7 @@ def _call_llm_nlu(conversation: list[dict]) -> dict | None:
 def parse_conversation(conversation: list[dict]) -> ParsedRequest:
     """Parse customer conversation into structured intent and verified slots."""
     rule_order_id = extract_order_id(conversation)
-    rule_amount = _extract_amount_from_conversation(conversation)
+    rule_amount = _extract_amount_from_conversation(conversation, rule_order_id)
     rule_intent = _rule_intent(conversation)
 
     latest_user = ""

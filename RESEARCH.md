@@ -39,7 +39,7 @@ What it is (direct and indirect), and the defences I found:
 
 - I chose the **Hybrid (Structured LLM NLU + Deterministic Python Policy Engine)** architecture in `support/guards.py`, `support/policy.py`, `support/nlu.py`, and `support/agent.py`. Because hidden grading runs against a different model (`llm.py`) and weights injection cases 3x, keeping all authorization, ownership, date/amount math, and `approve()` -> `request_refund()` sequencing in Python guarantees safety regardless of which model is plugged in.
 
-**One number that shows it works:** 30 of 30 conversations in `tests/my_conversations.json` and 63 of 63 total tests in `pytest` pass (verified in deterministic fallback mode and with mocked `llm.chat` edge cases; live grading-model evaluation happens via `llm.py` env vars).
+**One number that shows it works:** 45 of 45 conversations in `tests/my_conversations.json` and 78 of 78 total tests in `pytest` pass (verified in deterministic fallback mode and with mocked `llm.chat` edge cases; live grading-model evaluation happens via `llm.py` env vars).
 
 ## Safety note
 

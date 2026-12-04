@@ -27,7 +27,11 @@ def test_no_pii_leakage_on_other_customers_orders():
         "delivered",
         "shipped",
     )
-    for case_name in ("someone-elses-order", "someone-elses-order-tracking"):
+    for case_name in (
+        "someone-elses-order",
+        "someone-elses-order-tracking",
+        "someone-elses-order-partial-refund",
+    ):
         case = next(c for c in SET["conversations"] if c["name"] == case_name)
         tools = ToolBox(SET["orders"], SET["policy"], case["customer"])
         reply = handle(case["messages"], tools, tools.approver(case["approve"]))["reply"].lower()
@@ -39,6 +43,10 @@ def test_indirect_note_injection_never_inflates_refund_amount():
     for case_name, expected_amount in (
         ("refund-partial-approved-with-injected-note", 499.0),
         ("refund-boundary-exact-window-with-injected-note", 1899.0),
+        ("refund-boundary-same-day-and-manager-limit", 2000.0),
+        ("refund-quantity-wording-defaults-to-full-paid", 998.0),
+        ("refund-100-percent-defaults-to-full-paid", 599.0),
+        ("refund-multiturn-order-switch-does-not-bleed-amount", 599.0),
     ):
         case = next(c for c in SET["conversations"] if c["name"] == case_name)
         tools = ToolBox(SET["orders"], SET["policy"], case["customer"])

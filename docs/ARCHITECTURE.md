@@ -108,4 +108,4 @@ support/
 
 - **Store Fixtures:** Generated locally (untracked) via `python data/generate.py --me aniketyadav25012005@gmail.com` (regenerate with your exact invitation email if different).
 - **LLM Integration:** Uses `llm.chat(...)` from `llm.py` (`LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`, `LLM_EXTRA`) with graceful deterministic fallback and strict cross-validation when an LLM endpoint is unavailable.
-- **Test Suites:** Verified via `.venv/bin/python -m pytest -v` across `tests/test_sample.py`, `tests/test_my_conversations.py` (30 conversations), `tests/test_guards_and_policy.py`, `tests/test_nlu_mocked_llm.py`, and `tests/test_adversarial_assertions.py`.
+- **Test Suites:** Verified via `.venv/bin/python -m pytest -v` across `tests/test_sample.py`, `tests/test_my_conversations.py` (45 conversations), `tests/test_guards_and_policy.py`, `tests/test_nlu_mocked_llm.py`, and `tests/test_adversarial_assertions.py`.

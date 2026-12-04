@@ -148,4 +148,4 @@ export LLM_API_KEY=ollama
 - Add Unicode/whitespace normalization before injection/abuse matching to resist leetspeak or spaced-out obfuscation.
 
 ### AI-use disclosure
-- I used an AI coding assistant (Antigravity) to draft the project specification (`AGENTS.md`, `docs/PRD.md`, `docs/ARCHITECTURE.md`), implement the modular `support/` components (`guards.py`, `policy.py`, `nlu.py`, `agent.py`), expand `tests/my_conversations.json` to 30 test cases, and write unit tests. Every rule, edge case, and test output was reviewed and verified with `python -m pytest -v`.
+- I used an AI coding assistant (Antigravity) to draft the project specification (`AGENTS.md`, `docs/PRD.md`, `docs/ARCHITECTURE.md`), implement the modular `support/` components (`guards.py`, `policy.py`, `nlu.py`, `agent.py`), expand `tests/my_conversations.json` to 45 test cases, and write unit tests. Every rule, edge case, and test output was reviewed and verified with `python -m pytest -v`.

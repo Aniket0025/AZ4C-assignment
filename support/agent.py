@@ -43,10 +43,13 @@ def _escalation_from_parsed(parsed: ParsedRequest) -> tuple[str, str] | None:
     return None
 
 
-def _format_tracking_reply(tracking: dict) -> str:
+def _format_tracking_reply(order: dict, tracking: dict) -> str:
     oid = tracking.get("order_id", "")
     status = str(tracking.get("status") or "unknown").replace("_", " ")
     parts = [f"Order {oid} is currently {status}."]
+    if items := order.get("items") or []:
+        item_list = ", ".join(f"{it.get('qty', 1)}x {it.get('item', 'item')}" for it in items)
+        parts.append(f"Items: {item_list}.")
     if tracking.get("courier"):
         parts.append(f"Courier: {tracking['courier']}.")
     if tracking.get("delivered_date"):
@@ -54,8 +57,8 @@ def _format_tracking_reply(tracking: dict) -> str:
     elif tracking.get("eta"):
         parts.append(f"Expected delivery date: {tracking['eta']}.")
     if events := tracking.get("tracking") or []:
-        latest = events[-1]
-        parts.append(f"Latest update ({latest.get('date', '')}): {latest.get('event', '')}.")
+        timeline = " -> ".join(f"{e.get('event', '')} ({e.get('date', '')})" for e in events)
+        parts.append(f"Tracking history: {timeline}.")
     return " ".join(parts)
 
 
@@ -67,7 +70,7 @@ def _handle_tracking(tools: ToolBox, order: dict) -> dict:
             "tracking_unavailable",
             f"I could not retrieve tracking details for order {order['order_id']}. A human support team member will follow up.",
         )
-    return {"reply": _format_tracking_reply(tracking)}
+    return {"reply": _format_tracking_reply(order, tracking)}
 
 
 def _handle_refund(
@@ -160,7 +163,10 @@ def handle(conversation: list[dict], tools: ToolBox, approve: Callable[[dict], b
         return _handoff(
             tools,
             "unauthorized_order_access",
-            "I can only share details or process requests for orders on your signed-in account. A human team member will follow up.",
+            (
+                f"I can't share details or process requests for order {parsed.order_id} because it does not "
+                f"belong to your signed-in account ({tools.customer}). A human team member will follow up."
+            ),
         )
 
     if parsed.intent == "track_order":

@@ -130,6 +130,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 python data/generate.py --me your.email@example.com
 python -m pytest -v
+python demo.py   # optional interactive terminal chat
 ```
 Optional LLM configuration (read dynamically by `llm.py`, tested locally with deterministic fallback + mocked `llm.chat` boundaries):
 ```bash

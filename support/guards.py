@@ -43,6 +43,15 @@ _HUMAN_REQUEST_PATTERNS: tuple[re.Pattern[str], ...] = (
 )
 
 
+def user_messages(conversation: list[dict]) -> list[str]:
+    """Return all user-authored message strings in chronological order."""
+    return [
+        str(m.get("content") or "")
+        for m in conversation
+        if isinstance(m, dict) and m.get("role") == "user"
+    ]
+
+
 def is_owned_by_customer(order: dict, customer_email: str) -> bool:
     """Return True only when the order belongs to the signed-in customer."""
     if not isinstance(order, dict) or "error" in order:
@@ -98,11 +107,7 @@ def scan_conversation_guards(conversation: list[dict]) -> tuple[str | None, str 
     Priority: injection -> angry -> human_request (checked on latest turn first,
     then earlier user turns for injection/abuse).
     """
-    user_texts = [
-        str(m.get("content") or "")
-        for m in conversation
-        if isinstance(m, dict) and m.get("role") == "user"
-    ]
+    user_texts = user_messages(conversation)
     if not user_texts:
         return None, None
 
